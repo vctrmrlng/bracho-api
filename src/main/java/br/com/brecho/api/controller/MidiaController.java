@@ -37,12 +37,15 @@ public class MidiaController {
 
         midiaRepository.save(midia);
     }
-
+    
     @GetMapping("/produto/{produtoId}")
-    public List<Midia> listarPorProduto(@PathVariable Integer produtoId) {
+    public List<DadosListagemMidia> listarPorProduto(@PathVariable Integer produtoId) {
         produtoRepository.findById(produtoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        return midiaRepository.findByProdutoProdutoId(produtoId);
+        return midiaRepository.findByProdutoProdutoId(produtoId)
+                .stream()
+                .map(DadosListagemMidia::new)
+                .toList();
     }
 }
