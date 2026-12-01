@@ -2,7 +2,9 @@
 package br.com.brecho.api.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import br.com.brecho.api.model.cliente.*;
 
@@ -24,14 +26,17 @@ public class ClienteController {
 
     @GetMapping("/{id}")
     public DadosListagemCliente buscarPorId(@PathVariable Integer id) {
-        var cliente = clienteRepository.getReferenceById(id);
+        var cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
         return new DadosListagemCliente(cliente);
     }
 
     @PutMapping
     @Transactional
     public void atualizar(@RequestBody DadosAtualizacaoCliente dados) {
-        var cliente = clienteRepository.getReferenceById(dados.clienteId());
+        var cliente = clienteRepository.findById(dados.clienteId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (dados.nome() != null) {
             cliente.setNome(dados.nome());

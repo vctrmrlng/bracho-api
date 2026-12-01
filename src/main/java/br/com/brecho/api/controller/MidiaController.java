@@ -1,14 +1,18 @@
+
 package br.com.brecho.api.controller;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
+import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import br.com.brecho.api.model.midia.*;
 import br.com.brecho.api.model.produto.ProdutoRepository;
-
-import jakarta.transaction.Transactional;
 
 @RestController
 @RequestMapping("/midias")
@@ -22,8 +26,9 @@ public class MidiaController {
 
     @PostMapping("/cadastro")
     @Transactional
-    public void cadastrar(@RequestBody DadosCadastroMidia dados) {
-        var produto = produtoRepository.getReferenceById(dados.produtoId());
+    public void cadastrar(@RequestBody @Valid DadosCadastroMidia dados) {
+        var produto = produtoRepository.findById(dados.produtoId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         var midia = new Midia();
         midia.setProduto(produto);
@@ -35,6 +40,9 @@ public class MidiaController {
 
     @GetMapping("/produto/{produtoId}")
     public List<Midia> listarPorProduto(@PathVariable Integer produtoId) {
+        produtoRepository.findById(produtoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
         return midiaRepository.findByProdutoProdutoId(produtoId);
     }
 }

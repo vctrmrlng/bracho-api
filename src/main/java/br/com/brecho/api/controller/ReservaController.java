@@ -2,6 +2,7 @@ package br.com.brecho.api.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class ReservaController {
 
     @PostMapping
     @Transactional
-    public void reservar(@RequestBody DadosCadastroReserva dados) {
+    public void reservar(@RequestBody @Valid DadosCadastroReserva dados) {
 
         var produto = produtoRepository.findById(dados.produtoId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -39,8 +40,9 @@ public class ReservaController {
                     HttpStatus.CONFLICT, "Produto não está disponível para reserva");
         }
 
-        var cliente = clienteRepository.getReferenceById(dados.clienteId());
-
+        var cliente = clienteRepository.findById(dados.clienteId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            
         var reserva = new Reserva();
         reserva.setProduto(produto);
         reserva.setCliente(cliente);
