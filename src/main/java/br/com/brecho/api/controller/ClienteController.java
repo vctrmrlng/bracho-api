@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.brecho.api.model.cliente.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -18,10 +19,36 @@ public class ClienteController {
     @Autowired
     private ClienteRepository clienteRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostMapping("/cadastro")
     @Transactional
     public void cadastrar(@RequestBody @Valid DadosCadastroCliente dados) {
-        clienteRepository.save(new Cliente(dados));
+        Cliente cliente = new Cliente(dados);
+
+        cliente.setSenha(passwordEncoder.encode(dados.senha()));
+
+        clienteRepository.save(cliente);
+    }
+
+    @PostMapping("/login")
+    public DadosListagemCliente login(@RequestBody @Valid DadosLoginCliente dados) {
+
+        var cliente = clienteRepository.findByEmailIgnoreCase(dados.email())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "E-mail ou senha incorretos."
+                ));
+
+        if (!passwordEncoder.matches(dados.senha(), cliente.getSenha())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "E-mail ou senha incorretos."
+            );
+        }
+
+        return new DadosListagemCliente(cliente);
     }
 
     @GetMapping("/{id}")

@@ -1,4 +1,4 @@
-package brecho;
+package br.com.brecho.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
